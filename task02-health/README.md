@@ -48,3 +48,93 @@ Health-проверка возвращает 200, UI отдаёт 200.
 > Такая проверка называется healthcheck. В настоящих системах её выполняет
 > оркестратор (Kubernetes, Docker) автоматически — посмотрите блок
 > `healthcheck` в `docker-compose.yml`.
+
+## Моё решение
+
+Во время запуска роутер возвращал HTTP 503. После инициализации все службы перешли в состояние `HEALTHY`. Оба запроса вернули HTTP 200.
+
+```bash
+curl -sS -w '\nHTTP %{http_code}\n' http://localhost:8082/router/api/v1/system/health
+curl -sS -o /dev/null -w 'UI HTTP %{http_code}\n' http://localhost:8082/ui/
+```
+
+[Полный результат проверки](health.txt)
+
+```text
+{
+	"router": {
+		"node_id": "dca9cabff177",
+		"state": "HEALTHY",
+		"message": "OK",
+		"required_service_types": [
+			"jfrt",
+			"jfac",
+			"jfmd",
+			"jffe",
+			"jfob",
+			"jfcfg",
+			"jfevt",
+			"jftpl",
+			"jfbus"
+		]
+	},
+	"services": [
+		{
+			"service_id": "jfac@01ma2chsrcc82r0p90asp70xm3",
+			"node_id": "dca9cabff177",
+			"state": "HEALTHY",
+			"message": "OK"
+		},
+		{
+			"service_id": "jfbus@01ma2chnxwmpx11dppqqe11rwe",
+			"node_id": "dca9cabff177",
+			"state": "HEALTHY",
+			"message": "OK"
+		},
+		{
+			"service_id": "jfcfg@01ma2chsrcc82r0p90asp70xm3",
+			"node_id": "dca9cabff177",
+			"state": "HEALTHY",
+			"message": "OK"
+		},
+		{
+			"service_id": "jfevt@01ma2chsrcc82r0p90asp70xm3",
+			"node_id": "dca9cabff177",
+			"state": "HEALTHY",
+			"message": "OK"
+		},
+		{
+			"service_id": "jffe@01ma2chsrcc82r0p90asp70xm3",
+			"node_id": "dca9cabff177",
+			"state": "HEALTHY",
+			"message": "OK"
+		},
+		{
+			"service_id": "jfmd@01ma2cht47tcdm7ghvtpr2v7zq",
+			"node_id": "dca9cabff177",
+			"state": "HEALTHY",
+			"message": "OK"
+		},
+		{
+			"service_id": "jfob@01ma2chnxwmpx11dppqqe11rwe",
+			"node_id": "dca9cabff177",
+			"state": "HEALTHY",
+			"message": "OK"
+		},
+		{
+			"service_id": "jfrt@01ma2chwwb4fng01j2q1q60m7b",
+			"node_id": "dca9cabff177",
+			"state": "HEALTHY",
+			"message": "OK"
+		},
+		{
+			"service_id": "jftpl@0000",
+			"node_id": "dca9cabff177",
+			"state": "HEALTHY",
+			"message": "OK"
+		}
+	]
+}
+HTTP 200
+UI HTTP 200
+```

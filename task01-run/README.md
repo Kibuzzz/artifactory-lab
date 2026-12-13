@@ -56,3 +56,20 @@ docker compose ps
 - `ports are not available` — порты 8081/8082 заняты. Скажите преподавателю
   или поменяйте левую часть портов в `docker-compose.yml` на `18081`/`18082`.
 - Образ скачивается долго — это нормально, он ~1.5 ГБ.
+
+## Моё решение
+
+PostgreSQL и Artifactory работают в отдельных контейнерах. В строке подключения `jdbc:postgresql://postgres:5432/artifactory` имя `postgres` совпадает с именем сервиса в [docker-compose.yml](../docker-compose.yml). В [локальных настройках](compose.local.yml) порты 8081 и 8082 привязаны к 127.0.0.1, автоматический перезапуск отключён.
+
+```bash
+docker compose -p hse-artlab -f ../docker-compose.yml -f compose.local.yml up -d
+docker compose -p hse-artlab -f ../docker-compose.yml -f compose.local.yml ps
+```
+
+Оба контейнера получили статус `healthy`. [Вывод docker compose ps](ps.txt)
+
+```text
+NAME                   IMAGE                                                   COMMAND                  SERVICE       CREATED          STATUS                    PORTS
+artifactory            releases-docker.jfrog.io/jfrog/artifactory-oss:latest   "/usr/local/bin/fips…"   artifactory   14 minutes ago   Up 14 minutes (healthy)   127.0.0.1:8081-8082->8081-8082/tcp
+artifactory-postgres   postgres:16-alpine                                      "docker-entrypoint.s…"   postgres      14 minutes ago   Up 14 minutes (healthy)   5432/tcp
+```

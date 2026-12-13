@@ -54,3 +54,29 @@ curl -u admin:ВАШ_ПАРОЛЬ -X PUT \
 
 - `401 Unauthorized` — неверный пароль (нужен тот, что задан в задании 3).
 - `000` / нет соединения — стенд не запущен, вернитесь к заданию 1.
+
+## Моё решение
+
+```bash
+curl -fsS -u "admin:${ART_PASSWORD:?}" http://localhost:8081/artifactory/api/repositories
+```
+
+[Ответ API](repos.json) содержит два локальных репозитория. У `myapp-local` значение `packageType` равно `Generic`.
+
+```json
+[ {
+  "key" : "example-repo-local",
+  "description" : "Example artifactory repository",
+  "type" : "LOCAL",
+  "url" : "http://localhost:8081/artifactory/example-repo-local",
+  "packageType" : "Generic"
+}, {
+  "key" : "myapp-local",
+  "description" : "",
+  "type" : "LOCAL",
+  "url" : "http://localhost:8081/artifactory/myapp-local",
+  "packageType" : "Generic"
+} ]
+```
+
+Дополнительный запрос PUT для `test-api-local` вернул [HTTP 400](put.txt). В установленной редакции OSS сервер разрешил получить список через REST, но для создания репозитория через этот метод потребовал Artifactory Pro.
