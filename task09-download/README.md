@@ -41,3 +41,23 @@ tar -tzf myapp-1.0.0.tar.gz
 
 > Заметьте: для скачивания используется тот же URL, что для загрузки.
 > Загрузка — метод PUT (флаг `-T`), скачивание — GET (по умолчанию).
+
+## Моё решение
+
+```bash
+curl -fsS -u "admin:${ART_PASSWORD:?}" -O \
+  http://localhost:8081/artifactory/myapp-local/myapp/1.0.0/myapp-1.0.0.tar.gz
+ls -la myapp-1.0.0.tar.gz
+tar -tzf myapp-1.0.0.tar.gz
+```
+
+Размер [скачанного файла](myapp-1.0.0.tar.gz) совпал с размером из ответа на PUT. Внутри архива находятся `VERSION` и `main.py`.
+
+[Вывод ls и tar](result.txt)
+
+```text
+-rw-r--r--@ 1 pavel  staff  402 Dec 17 19:38 myapp-1.0.0.tar.gz
+./
+./VERSION
+./main.py
+```

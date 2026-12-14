@@ -58,3 +58,46 @@ Artifactory сам посчитал контрольные суммы при з�
 - `401` — неверный пароль в `upload.sh`;
 - `404` — репозиторий не создан, вернитесь к заданию 4;
 - `No such file` — забыли шаг 1 (архив не в этой папке).
+
+## Моё решение
+
+[upload.sh](upload.sh) берёт архив из папки задания 6 и передаёт его в `myapp-local` методом PUT. По умолчанию публикуется версия `1.0.0`.
+
+```bash
+./upload.sh
+```
+
+[Ответ сервера](response.json) подтверждает загрузку архива размером 402 байта под пользователем `admin`.
+
+```json
+{
+  "repo" : "myapp-local",
+  "path" : "/myapp/1.0.0/myapp-1.0.0.tar.gz",
+  "created" : "2026-12-17T16:35:47.582Z",
+  "createdBy" : "admin",
+  "downloadUri" : "http://localhost:8081/artifactory/myapp-local/myapp/1.0.0/myapp-1.0.0.tar.gz",
+  "mimeType" : "application/x-gzip",
+  "size" : "402",
+  "checksums" : {
+    "sha1" : "0d7023632fa512382b8c3cbe931be87a5233f245",
+    "md5" : "c9a58c82c099f04fa5ece797eba8081c",
+    "sha256" : "46bd8b805ac94251d5e81624c9f84faa621da8a547afa7dedbafbf05d83f1ecf"
+  },
+  "originalChecksums" : {
+    "sha256" : "46bd8b805ac94251d5e81624c9f84faa621da8a547afa7dedbafbf05d83f1ecf"
+  },
+  "uri" : "http://localhost:8081/artifactory/myapp-local/myapp/1.0.0/myapp-1.0.0.tar.gz"
+}
+```
+
+### Скрипт публикации
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+version=${1:-1.0.0}
+file=myapp-$version.tar.gz
+curl -fsS -u "admin:${ART_PASSWORD:?}" -T "../task06-build-app/$file" \
+  "http://localhost:8081/artifactory/myapp-local/myapp/$version/$file"
+```

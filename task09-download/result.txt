@@ -1,0 +1,4 @@
+-rw-r--r--@ 1 pavel  staff  402 Dec 17 19:38 myapp-1.0.0.tar.gz
+./
+./VERSION
+./main.py

@@ -25,3 +25,13 @@
 из ответа API.
 
 **В отчёт:** скриншот панели файла с контрольными суммами.
+
+## Моё решение
+
+В дереве **Artifacts → myapp-local → myapp → 1.0.0** я открыл `myapp-1.0.0.tar.gz`. В разделе Checksums значение SHA-256 совпало с [ответом сервера при публикации](../task07-upload/response.json).
+
+```text
+46bd8b805ac94251d5e81624c9f84faa621da8a547afa7dedbafbf05d83f1ecf
+```
+
+![Карточка архива с суммами SHA-256, SHA-1 и MD5](file.png)

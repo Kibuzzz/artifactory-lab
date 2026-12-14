@@ -44,3 +44,20 @@ shasum -a 256 myapp-1.0.0.tar.gz
 Суммы совпали до эксперимента и разошлись после подмены.
 
 **В отчёт:** две совпавшие суммы (своя и из API).
+
+## Моё решение
+
+```bash
+shasum -a 256 ../task09-download/myapp-1.0.0.tar.gz
+curl -fsS -u "admin:${ART_PASSWORD:?}" \
+  http://localhost:8081/artifactory/api/storage/myapp-local/myapp/1.0.0/myapp-1.0.0.tar.gz \
+  | jq -r '.checksums.sha256'
+```
+
+| Источник | SHA-256 |
+| --- | --- |
+| Скачанный архив | `46bd8b805ac94251d5e81624c9f84faa621da8a547afa7dedbafbf05d83f1ecf` |
+| Storage API | `46bd8b805ac94251d5e81624c9f84faa621da8a547afa7dedbafbf05d83f1ecf` |
+| Копия после добавления строки | `417e83c46f39be1f00f07005ec000b581de5aa40a70cb175ba1fc886763a6277` |
+
+Первые две суммы совпали. Для эксперимента я добавил строку `кусок мусора` в отдельную копию. Её хеш изменился, исходный файл сохранился. [Результаты измерений](sums.txt)

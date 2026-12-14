@@ -49,3 +49,26 @@ tar -tzf myapp-1.0.0.tar.gz
 В папке лежит `myapp-1.0.0.tar.gz`, внутри — два файла.
 
 **В отчёт:** вывод `tar -tzf myapp-1.0.0.tar.gz`.
+
+## Моё решение
+
+В [main.py](1.0.0/myapp/main.py) приложение выводит приветствие. Файл [VERSION](1.0.0/myapp/VERSION) содержит `1.0.0`.
+
+```python
+print('hello from myapp')
+```
+
+[Скрипт сборки](build.sh) упаковывает содержимое каталога `1.0.0/myapp`. Для проверки готового [архива](myapp-1.0.0.tar.gz) достаточно второй команды.
+
+```bash
+./build.sh 1.0.0
+tar -tzf myapp-1.0.0.tar.gz
+```
+
+Оба файла находятся в корне архива. [Вывод tar](list.txt)
+
+```text
+./
+./VERSION
+./main.py
+```
