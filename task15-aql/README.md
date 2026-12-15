@@ -49,3 +49,41 @@ curl -s -u admin:ВАШ_ПАРОЛЬ -X POST \
 Второй запрос возвращает ровно один файл — `myapp/1.0.0/myapp-1.0.0.tar.gz`.
 
 **В отчёт:** ваш итоговый AQL-запрос.
+
+## Моё решение
+
+[Поиск по имени](all.json) вернул три архива, включая проверочную загрузку в `1.0.1-checked`. Для выбора версии 1.0.0 я задал фильтр по пути в [version.aql](version.aql).
+
+```text
+items.find({"repo":"myapp-local","path":{"$match":"myapp/1.0.0*"}})
+```
+
+```bash
+curl -fsS -u "admin:${ART_PASSWORD:?}" \
+  -H 'Content-Type: text/plain' --data-binary @version.aql \
+  http://localhost:8081/artifactory/api/search/aql
+```
+
+[Ответ AQL](result.json) содержит один файл, `myapp/1.0.0/myapp-1.0.0.tar.gz`. Это подтверждает поле `range.total`.
+
+```json
+{
+"results" : [ {
+  "repo" : "myapp-local",
+  "path" : "myapp/1.0.0",
+  "name" : "myapp-1.0.0.tar.gz",
+  "type" : "file",
+  "size" : 402,
+  "created" : "2026-12-17T16:35:47.582Z",
+  "created_by" : "admin",
+  "modified" : "2026-12-17T16:35:47.582Z",
+  "modified_by" : "admin",
+  "updated" : "2026-12-17T16:35:47.616Z"
+} ],
+"range" : {
+  "start_pos" : 0,
+  "end_pos" : 1,
+  "total" : 1
+}
+}
+```

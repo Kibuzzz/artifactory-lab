@@ -54,3 +54,32 @@ curl -s -u admin:ВАШ_ПАРОЛЬ \
 **В отчёт:** оба кода ответа.
 
 > Именно так CI-системы ловят файлы, побившиеся при передаче по сети.
+
+## Моё решение
+
+[checked-upload.sh](checked-upload.sh) вычисляет SHA-256 архива версии 1.0.1 и передаёт его в заголовке `X-Checksum-Sha256`. Для второго запуска я передал заведомо неверное значение аргументом.
+
+| Команда | Ответ сервера | Результат |
+| --- | --- | --- |
+| `./checked-upload.sh` | [HTTP 201](valid.txt) | Файл принят в `1.0.1-checked` |
+| `./checked-upload.sh 0000` | [HTTP 409](invalid.txt) | Сервер отклонил замену |
+
+[Контрольная сумма после отказа](hash.txt) совпала с суммой [исходного релиза](../task11-new-version/response.json).
+
+```text
+09ed43e3b8f50e7097823d9734978d09c6f882ef29f17cf611ded772f8505dc6
+```
+
+### Скрипт проверки
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+file=myapp-1.0.1.tar.gz
+path="../task06-build-app/$file"
+sum=${1:-$(shasum -a 256 "$path" | cut -d' ' -f1)}
+curl -sS -u "admin:${ART_PASSWORD:?}" -H "X-Checksum-Sha256:$sum" \
+  -T "$path" -w '\nHTTP %{http_code}\n' \
+  "http://localhost:8081/artifactory/myapp-local/myapp/1.0.1-checked/$file"
+```

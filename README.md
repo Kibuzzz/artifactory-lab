@@ -1,5 +1,36 @@
 # Лабораторная работа: JFrog Artifactory
 
+**ДЗ 1 · Базовый уровень** · [Все решения](#карта-заданий) · [Начать с task01](task01-run/README.md)
+
+В каждом `README.md` из папок `task01`–`task15` сначала приведена инструкция преподавателя. За ней идёт раздел «Моё решение» с результатами проверки. Команды запускаются из папки соответствующего задания. В task03 задаётся переменная `ART_PASSWORD` для последующих запросов.
+
+[Исходный репозиторий](https://github.com/vladoky/artifactory-lab-students/tree/2d0aabcf80079340dd1a598292f8c48ec0d40d64) · [Материалы занятия](slides.html)
+
+## Карта заданий
+
+**Базовый уровень**
+
+| Папка | Тема |
+|---|---|
+| [`task01-run`](task01-run/README.md) | Запуск стенда |
+| [`task02-health`](task02-health/README.md) | Проверка готовности |
+| [`task03-login`](task03-login/README.md) | Вход в интерфейс, смена пароля |
+| [`task04-repo-ui`](task04-repo-ui/README.md) | Создание репозитория в интерфейсе |
+| [`task05-repo-api`](task05-repo-api/README.md) | Список репозиториев через API |
+| [`task06-build-app`](task06-build-app/README.md) | Приложение и архив |
+| [`task07-upload`](task07-upload/README.md) | Публикация артефакта |
+| [`task08-ui-artifact`](task08-ui-artifact/README.md) | Артефакт в интерфейсе |
+| [`task09-download`](task09-download/README.md) | Скачивание |
+| [`task10-verify`](task10-verify/README.md) | Проверка целостности (sha256) |
+| [`task11-new-version`](task11-new-version/README.md) | Выпуск версии 1.0.1 |
+| [`task12-file-info`](task12-file-info/README.md) | Паспорт артефакта через API |
+| [`task13-pipe`](task13-pipe/README.md) | Конвейер: достаём sha256 |
+| [`task14-checksum`](task14-checksum/README.md) | Загрузка с проверкой суммы |
+| [`task15-aql`](task15-aql/README.md) | Поиск по хранилищу (AQL) |
+
+<details>
+<summary>Инструкции преподавателя, задания Pro и шкала оценивания</summary>
+
 **Что делаем:** поднимаем свой менеджер артефактов и учимся работать
 с ним из командной строки: публиковать, скачивать, проверять,
 автоматизировать.
@@ -16,36 +47,14 @@
 4. По каждому заданию в конце написано, что сдать в отчёт
    (скриншот или вывод команды).
 
-## Подготовка
+## Подготовка исходного стенда
 
 ```bash
-git clone <ссылка-на-репозиторий>
+git clone https://github.com/vladoky/artifactory-lab-students.git
 cd artifactory-lab-students
 ```
 
 Дальше — в `task01-run/README.md`.
-
-## Карта заданий
-
-**Базовый уровень**
-
-| Папка | Тема |
-|---|---|
-| `task01-run` | Запуск стенда |
-| `task02-health` | Проверка готовности |
-| `task03-login` | Вход в интерфейс, смена пароля |
-| `task04-repo-ui` | Создание репозитория в интерфейсе |
-| `task05-repo-api` | Список репозиториев через API |
-| `task06-build-app` | Приложение и архив |
-| `task07-upload` | Публикация артефакта |
-| `task08-ui-artifact` | Артефакт в интерфейсе |
-| `task09-download` | Скачивание |
-| `task10-verify` | Проверка целостности (sha256) |
-| `task11-new-version` | Выпуск версии 1.0.1 |
-| `task12-file-info` | Паспорт артефакта через API |
-| `task13-pipe` | Конвейер: достаём sha256 |
-| `task14-checksum` | Загрузка с проверкой суммы |
-| `task15-aql` | Поиск по хранилищу (AQL) |
 
 **Про-уровень**
 
@@ -129,3 +138,5 @@ cd artifactory-lab-students
 - `401 Unauthorized` — не тот пароль (нужен заданный при первом входе).
 - `400 ... Artifactory Pro` — функция только в платной версии, нормально.
 - Начать заново: `docker compose down -v && docker compose up -d`.
+
+</details>
