@@ -33,3 +33,51 @@ curl -s -u admin:ВАШ_ПАРОЛЬ \
 
 > На macOS `head -n -2` не работает — поэтому количество строк
 > считается через `$((total - KEEP))`. Разберите этот приём.
+
+## Моё решение
+
+В `myapp-local/myapp` я опубликовал версии с 1.0.0 по 1.0.4. Перед проверкой отдельно убрал тестовый каталог `1.0.1-checked` из задания 14.
+
+[Общий скрипт versions.sh](../versions.sh) выбирает каталоги с номерами вида `X.Y.Z` и сортирует части номера как целые числа. Например, 1.0.10 идёт после 1.0.9. Из пяти версий нужно было удалить первые три. Для этого я передал `head -n` разность `total - keep` и отправил DELETE для каждой выбранной версии. Если версий не больше двух, скрипт завершает работу до удаления.
+
+### [cleanup.sh](cleanup.sh)
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+versions=$(../versions.sh)
+keep=2
+total=$(printf '%s\n' "$versions" | awk 'NF{n++}END{print n+0}')
+echo "Найдено версий: $total, оставляем до $keep"
+if (( total <= keep )); then exit 0; fi
+printf '%s\n' "$versions" | head -n "$((total-keep))" | while read -r v; do
+  curl -fsS -u "admin:$ART_PASSWORD" -X DELETE "http://localhost:8081/artifactory/myapp-local/myapp/$v/"
+  echo "Удалено: $v"
+done
+```
+
+### Проверка
+
+```bash
+./cleanup.sh
+curl -fsS -u "admin:$ART_PASSWORD" \
+  http://localhost:8081/artifactory/api/storage/myapp-local/myapp/ | grep uri
+./cleanup.sh
+```
+
+В [журнале](run.txt) после очистки остались только `1.0.3` и `1.0.4`. Повторный запуск сохранил обе версии.
+
+```text
+HTTP 201. Опубликовано: http://localhost:8081/artifactory/myapp-local/myapp/1.0.2/myapp-1.0.2.tar.gz
+HTTP 201. Опубликовано: http://localhost:8081/artifactory/myapp-local/myapp/1.0.3/myapp-1.0.3.tar.gz
+HTTP 201. Опубликовано: http://localhost:8081/artifactory/myapp-local/myapp/1.0.4/myapp-1.0.4.tar.gz
+Найдено версий: 5, оставляем до 2
+Удалено: 1.0.0
+Удалено: 1.0.1
+Удалено: 1.0.2
+    "uri" : "/1.0.3",
+    "uri" : "/1.0.4",
+  "uri" : "http://localhost:8081/artifactory/api/storage/myapp-local/myapp"
+Найдено версий: 2, оставляем до 2
+```

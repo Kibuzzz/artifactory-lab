@@ -33,3 +33,46 @@ chmod +x deploy.sh
 
 **В отчёт:** скрипт и вывод двух запусков подряд (до и после публикации
 новой версии).
+
+## Моё решение
+
+Команда `tail -n 1` берёт последнюю строку [отсортированного списка версий](../versions.sh). Скрипт скачивает архив, распаковывает его во временную папку командой `tar -xzf` и сравнивает содержимое `VERSION` с номером релиза. Только после совпадения он копирует файлы в `deploy/`.
+
+### [deploy.sh](deploy.sh)
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+latest=$(../versions.sh | tail -n 1)
+echo "Последняя версия: ${latest:?Нет доступных версий}"
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+file="myapp-$latest.tar.gz"
+curl -fsS -u "admin:$ART_PASSWORD" -o "$work/$file" \
+  "http://localhost:8081/artifactory/myapp-local/myapp/$latest/$file"
+mkdir "$work/app"
+tar -xzf "$work/$file" -C "$work/app" ./main.py ./VERSION
+[[ $(cat "$work/app/VERSION") == "$latest" ]]
+mkdir -p deploy
+cp "$work/app/"{VERSION,main.py} deploy/
+echo "Развёрнута версия: $(cat deploy/VERSION)"
+```
+
+### Два запуска
+
+```bash
+./deploy.sh
+../pro02-publish/publish.sh 1.1.1
+./deploy.sh
+```
+
+Первый запуск развернул 1.1.0. После публикации [архива 1.1.1](myapp-1.1.1.tar.gz) тот же скрипт выбрал новую версию. [Журнал обоих запусков](run.txt)
+
+```text
+Последняя версия: 1.1.0
+Развёрнута версия: 1.1.0
+HTTP 201. Опубликовано: http://localhost:8081/artifactory/myapp-local/myapp/1.1.1/myapp-1.1.1.tar.gz
+Последняя версия: 1.1.1
+Развёрнута версия: 1.1.1
+```
