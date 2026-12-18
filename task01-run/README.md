@@ -59,14 +59,27 @@ docker compose ps
 
 ## Моё решение
 
-PostgreSQL и Artifactory работают в отдельных контейнерах. В строке подключения `jdbc:postgresql://postgres:5432/artifactory` имя `postgres` совпадает с именем сервиса в [docker-compose.yml](../docker-compose.yml). В [локальных настройках](compose.local.yml) порты 8081 и 8082 привязаны к 127.0.0.1, автоматический перезапуск отключён.
+В `docker-compose.yml` переменная `JF_SHARED_DATABASE_URL` задаёт адрес `jdbc:postgresql://postgres:5432/artifactory`. Имя `postgres` совпадает с именем сервиса базы данных. Контейнер Artifactory подключается к нему по внутренней сети Docker.
+
+В `compose.local.yml` я ограничил доступ к портам 8081 и 8082 локальным компьютером и отключил автоматический перезапуск контейнеров.
+
+```yaml
+services:
+  postgres:
+    restart: "no"
+  artifactory:
+    restart: "no"
+    ports: !override
+      - "127.0.0.1:8081:8081"
+      - "127.0.0.1:8082:8082"
+```
 
 ```bash
 docker compose -p hse-artlab -f ../docker-compose.yml -f compose.local.yml up -d
 docker compose -p hse-artlab -f ../docker-compose.yml -f compose.local.yml ps
 ```
 
-Оба контейнера получили статус `healthy`. [Вывод docker compose ps](ps.txt)
+В выводе `docker compose ps` оба контейнера имеют статус `Up` и прошли проверку готовности (`healthy`).
 
 ```text
 NAME                   IMAGE                                                   COMMAND                  SERVICE       CREATED          STATUS                    PORTS

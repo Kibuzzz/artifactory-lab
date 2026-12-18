@@ -52,7 +52,7 @@ curl -fsS -u "admin:${ART_PASSWORD:?}" \
   http://localhost:8081/artifactory/api/storage/myapp-local/myapp/1.0.0/myapp-1.0.0.tar.gz
 ```
 
-По данным [Storage API](info.json), пользователь `admin` загрузил файл размером 402 байта 17 декабря 2026 года в 16:35:47 UTC. Поле `downloadUri` содержит ссылку для скачивания. В разделе `checksums` указаны SHA-1, MD5 и SHA-256.
+Пользователь `admin` загрузил файл размером 402 байта 17 декабря 2026 года в 16:35:47 UTC. Поле `downloadUri` содержит адрес для скачивания. В `checksums` указаны SHA-1, MD5 и SHA-256.
 
 ```json
 {
@@ -78,4 +78,23 @@ curl -fsS -u "admin:${ART_PASSWORD:?}" \
 }
 ```
 
-В [ответе на запрос каталога](tree.json) массив `children` содержит две папки, `1.0.0` и `1.0.1`.
+### Содержимое каталога
+
+```bash
+curl -fsS -u "admin:$ART_PASSWORD" http://localhost:8081/artifactory/api/storage/myapp-local/myapp/ | jq .children
+```
+
+В массиве `children` обе записи имеют признак `folder: true`.
+
+```json
+[
+  {
+    "uri": "/1.0.0",
+    "folder": true
+  },
+  {
+    "uri": "/1.0.1",
+    "folder": true
+  }
+]
+```

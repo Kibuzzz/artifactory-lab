@@ -52,7 +52,23 @@ curl -s -u admin:ВАШ_ПАРОЛЬ -X POST \
 
 ## Моё решение
 
-[Поиск по имени](all.json) вернул три архива, включая проверочную загрузку в `1.0.1-checked`. Для выбора версии 1.0.0 я задал фильтр по пути в [version.aql](version.aql).
+### Поиск по имени
+
+```text
+items.find({"repo":"myapp-local","name":{"$match":"myapp*"}})
+```
+
+Запрос вернул три файла, включая проверочную загрузку из задания 14.
+
+| Путь | Размер, байт |
+| --- | ---: |
+| `myapp/1.0.0/myapp-1.0.0.tar.gz` | 402 |
+| `myapp/1.0.1/myapp-1.0.1.tar.gz` | 412 |
+| `myapp/1.0.1-checked/myapp-1.0.1.tar.gz` | 412 |
+
+### Итоговый запрос AQL
+
+Для поиска версии 1.0.0 я заменил фильтр по имени на фильтр по пути и сохранил запрос в `version.aql`.
 
 ```text
 items.find({"repo":"myapp-local","path":{"$match":"myapp/1.0.0*"}})
@@ -64,7 +80,7 @@ curl -fsS -u "admin:${ART_PASSWORD:?}" \
   http://localhost:8081/artifactory/api/search/aql
 ```
 
-[Ответ AQL](result.json) содержит один файл, `myapp/1.0.0/myapp-1.0.0.tar.gz`. Это подтверждает поле `range.total`.
+В `results` остался один файл, `myapp/1.0.0/myapp-1.0.0.tar.gz`. Поле `range.total` равно 1.
 
 ```json
 {

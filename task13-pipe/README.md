@@ -52,15 +52,17 @@ curl ... | grep "sha256" | cut -d'"' -f4
 
 ## Моё решение
 
-В [info.sh](info.sh) фильтр `grep` выбирает строки с ключом `sha256`, а `cut` извлекает значение между кавычками. Одинаковая сумма встречается в `checksums` и `originalChecksums`. Команда `sort -u` оставляет одну строку.
+В `info.sh` фильтр `grep` выбирает строки с ключом `sha256`. Команда `cut` извлекает значение между кавычками. Одинаковая сумма встречается в `checksums` и `originalChecksums`, поэтому `sort -u` оставляет одну строку.
 
 ```bash
+#!/usr/bin/env bash
+set -euo pipefail
 curl -fsS -u "admin:${ART_PASSWORD:?}" \
   http://localhost:8081/artifactory/api/storage/myapp-local/myapp/1.0.0/myapp-1.0.0.tar.gz \
   | grep '"sha256"' | cut -d'"' -f4 | sort -u
 ```
 
-[Вывод ./info.sh](hash.txt)
+Вывод `./info.sh` совпал с SHA-256 скачанного архива из задания 10.
 
 ```text
 46bd8b805ac94251d5e81624c9f84faa621da8a547afa7dedbafbf05d83f1ecf

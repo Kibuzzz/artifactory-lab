@@ -61,13 +61,25 @@ Artifactory сам посчитал контрольные суммы при з�
 
 ## Моё решение
 
-[upload.sh](upload.sh) берёт архив из папки задания 6 и передаёт его в `myapp-local` методом PUT. По умолчанию публикуется версия `1.0.0`.
+Скрипт `upload.sh` берёт `myapp-1.0.0.tar.gz` из папки `task06-build-app` и отправляет его в `myapp-local` методом PUT. Без аргументов он публикует версию 1.0.0.
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+version=${1:-1.0.0}
+file=myapp-$version.tar.gz
+curl -fsS -u "admin:${ART_PASSWORD:?}" -T "../task06-build-app/$file" \
+  "http://localhost:8081/artifactory/myapp-local/myapp/$version/$file"
+```
+
+### Результат публикации
 
 ```bash
 ./upload.sh
 ```
 
-[Ответ сервера](response.json) подтверждает загрузку архива размером 402 байта под пользователем `admin`.
+Artifactory сохранил файл размером 402 байта в каталоге `myapp/1.0.0`. В ответе сервера указаны пользователь `admin` и три контрольные суммы.
 
 ```json
 {
@@ -88,16 +100,4 @@ Artifactory сам посчитал контрольные суммы при з�
   },
   "uri" : "http://localhost:8081/artifactory/myapp-local/myapp/1.0.0/myapp-1.0.0.tar.gz"
 }
-```
-
-### Скрипт публикации
-
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-cd "$(dirname "$0")"
-version=${1:-1.0.0}
-file=myapp-$version.tar.gz
-curl -fsS -u "admin:${ART_PASSWORD:?}" -T "../task06-build-app/$file" \
-  "http://localhost:8081/artifactory/myapp-local/myapp/$version/$file"
 ```

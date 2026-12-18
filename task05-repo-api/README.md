@@ -61,7 +61,7 @@ curl -u admin:ВАШ_ПАРОЛЬ -X PUT \
 curl -fsS -u "admin:${ART_PASSWORD:?}" http://localhost:8081/artifactory/api/repositories
 ```
 
-[Ответ API](repos.json) содержит два локальных репозитория. У `myapp-local` значение `packageType` равно `Generic`.
+Сервер вернул два локальных репозитория. У созданного `myapp-local` поле `type` равно `LOCAL`, а `packageType` равно `Generic`.
 
 ```json
 [ {
@@ -79,4 +79,15 @@ curl -fsS -u "admin:${ART_PASSWORD:?}" http://localhost:8081/artifactory/api/rep
 } ]
 ```
 
-Дополнительный запрос PUT для `test-api-local` вернул [HTTP 400](put.txt). В установленной редакции OSS сервер разрешил получить список через REST, но для создания репозитория через этот метод потребовал Artifactory Pro.
+### Создание через API
+
+При попытке создать `test-api-local` методом PUT сервер вернул HTTP 400. В этой версии Artifactory OSS для создания репозитория через REST требуется лицензия Pro.
+
+```json
+{
+  "errors" : [ {
+    "status" : 400,
+    "message" : "This REST API is available only in Artifactory Pro (see: jfrog.com/artifactory/features). If you are already running Artifactory Pro please make sure your server is activated with a valid license key.\n"
+  } ]
+}
+```

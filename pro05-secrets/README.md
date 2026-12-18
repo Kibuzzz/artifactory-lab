@@ -59,13 +59,18 @@ curl -n http://localhost:8081/artifactory/api/repositories
 
 ## Моё решение
 
-В [publish.sh](../pro02-publish/publish.sh) я заменил пароль в коде на чтение переменной окружения.
+В `publish.sh` я заменил пароль в коде на чтение переменной окружения.
 
 ```bash
 PASSWORD="${ART_PASSWORD:?Задайте переменную ART_PASSWORD}"
 ```
 
-[Без переменной ART_PASSWORD](run.txt) скрипт завершился с кодом 1 до отправки запроса. После экспорта пароля [версия 1.2.0](../pro02-publish/myapp-1.2.0.tar.gz) загрузилась с кодом 201.
+```bash
+env -u ART_PASSWORD ../pro02-publish/publish.sh 1.2.0
+../pro02-publish/publish.sh 1.2.0
+```
+
+Без `ART_PASSWORD` скрипт завершился с кодом 1 до отправки запроса. При запуске с переменной из текущей сессии архив `myapp-1.2.0.tar.gz` загрузился с кодом 201.
 
 ```text
 ./pro02-publish/publish.sh: line 6: ART_PASSWORD: Задайте переменную ART_PASSWORD
@@ -75,10 +80,18 @@ HTTP 201. Опубликовано: http://localhost:8081/artifactory/myapp-loca
 
 ### Проверка .netrc
 
-Я использовал отдельный домашний каталог с файлом `.netrc` и правами `600`. Команда получила [список из шести репозиториев](repos.json) без передачи пароля в аргументах.
+Для проверки я создал временный домашний каталог. В нём файл `.netrc` доступен только владельцу (`600`). Команда `curl -n` получила список из шести репозиториев без передачи пароля в аргументах.
 
 ```bash
-curl -n http://localhost:8081/artifactory/api/repositories
+(
+  set -eu
+  HOME=$(mktemp -d)
+  export HOME
+  trap 'rm -f "$HOME/.netrc" && rmdir "$HOME"' EXIT
+  umask 077
+  printf 'machine localhost\nlogin admin\npassword %s\n' "$ART_PASSWORD" > "$HOME/.netrc"
+  curl -n http://localhost:8081/artifactory/api/repositories
+)
 ```
 
 ```json

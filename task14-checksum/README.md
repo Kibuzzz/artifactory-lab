@@ -57,20 +57,7 @@ curl -s -u admin:ВАШ_ПАРОЛЬ \
 
 ## Моё решение
 
-[checked-upload.sh](checked-upload.sh) вычисляет SHA-256 архива версии 1.0.1 и передаёт его в заголовке `X-Checksum-Sha256`. Для второго запуска я передал заведомо неверное значение аргументом.
-
-| Команда | Ответ сервера | Результат |
-| --- | --- | --- |
-| `./checked-upload.sh` | [HTTP 201](valid.txt) | Файл принят в `1.0.1-checked` |
-| `./checked-upload.sh 0000` | [HTTP 409](invalid.txt) | Сервер отклонил замену |
-
-[Контрольная сумма после отказа](hash.txt) совпала с суммой [исходного релиза](../task11-new-version/response.json).
-
-```text
-09ed43e3b8f50e7097823d9734978d09c6f882ef29f17cf611ded772f8505dc6
-```
-
-### Скрипт проверки
+Скрипт `checked-upload.sh` вычисляет SHA-256 архива версии 1.0.1 и передаёт его в заголовке `X-Checksum-Sha256`. Для проверки отказа я передал `0000` аргументом при втором запуске.
 
 ```bash
 #!/usr/bin/env bash
@@ -83,3 +70,22 @@ curl -sS -u "admin:${ART_PASSWORD:?}" -H "X-Checksum-Sha256:$sum" \
   -T "$path" -w '\nHTTP %{http_code}\n' \
   "http://localhost:8081/artifactory/myapp-local/myapp/1.0.1-checked/$file"
 ```
+
+| Команда | Ответ сервера | Результат |
+| --- | --- | --- |
+| `./checked-upload.sh` | HTTP 201 | Архив принят в `1.0.1-checked` |
+| `./checked-upload.sh 0000` | HTTP 409 | Сервер отклонил замену из-за несовпадения SHA-256 |
+
+После отказа я запросил хеш файла в `1.0.1-checked`.
+
+```bash
+curl -fsS -u "admin:$ART_PASSWORD" \
+  http://localhost:8081/artifactory/api/storage/myapp-local/myapp/1.0.1-checked/myapp-1.0.1.tar.gz \
+  | jq -r .checksums.sha256
+```
+
+```text
+09ed43e3b8f50e7097823d9734978d09c6f882ef29f17cf611ded772f8505dc6
+```
+
+Сумма совпала с SHA-256 исходного архива 1.0.1. Неудачная попытка загрузки не изменила сохранённый файл.

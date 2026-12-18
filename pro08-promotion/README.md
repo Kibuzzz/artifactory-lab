@@ -52,21 +52,42 @@ shasum -a 256 promo.tar.gz
 
 ## Моё решение
 
-Я создал два локальных репозитория Generic. [Скрипт promote.sh](promote.sh) загрузил [архив 1.2.0](../pro02-publish/myapp-1.2.0.tar.gz) в `myapp-dev-local`, скачал его как [promo.tar.gz](promo.tar.gz) и проверил совпадение файлов через `cmp`. Затем скрипт отправил скачанный архив в `myapp-prod-local` без повторной сборки.
+Я создал два локальных репозитория Generic. Скрипт `promote.sh` загрузил `myapp-1.2.0.tar.gz` в `myapp-dev-local`, скачал его как `promo.tar.gz` и сравнил с исходным файлом через `cmp`. Затем он отправил скачанный архив в `myapp-prod-local` без повторной сборки.
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+file=myapp-1.2.0.tar.gz
+base=http://localhost:8081/artifactory
+path=myapp/1.2.0/$file
+api(){ curl -fsS -u "admin:${ART_PASSWORD:?}" "$@"; }
+api -T "../pro02-publish/$file" "$base/myapp-dev-local/$path" >dev.json
+api -o promo.tar.gz "$base/myapp-dev-local/$path"
+cmp "../pro02-publish/$file" promo.tar.gz
+api -T promo.tar.gz "$base/myapp-prod-local/$path" >prod.json
+for stage in dev prod; do
+  api "$base/api/storage/myapp-$stage-local/$path" | jq -r '.checksums.sha256' >"$stage.sha256"
+  echo "$stage $(cat "$stage.sha256")"
+done
+cmp dev.sha256 prod.sha256
+test "$(shasum -a 256 promo.tar.gz | cut -d' ' -f1)" = "$(cat dev.sha256)"
+```
+
+### Сравнение SHA-256
 
 ```bash
 ./promote.sh
 shasum -a 256 promo.tar.gz
 ```
 
-### Сравнение SHA-256
-
-| Ответ при загрузке | SHA-256 из Storage API |
+| Источник | SHA-256 |
 | --- | --- |
-| [myapp-dev-local](dev.json) | [`5e8ff02c83321246ffca7804b85332481f407e39054a124be9e371e1b20e095a`](dev.sha256) |
-| [myapp-prod-local](prod.json) | [`5e8ff02c83321246ffca7804b85332481f407e39054a124be9e371e1b20e095a`](prod.sha256) |
+| `myapp-dev-local` | `5e8ff02c83321246ffca7804b85332481f407e39054a124be9e371e1b20e095a` |
+| `myapp-prod-local` | `5e8ff02c83321246ffca7804b85332481f407e39054a124be9e371e1b20e095a` |
+| `promo.tar.gz` | `5e8ff02c83321246ffca7804b85332481f407e39054a124be9e371e1b20e095a` |
 
-[Проверка](run.txt) показала, что обе суммы совпали с хешем скачанного архива.
+Обе суммы из Storage API совпали с хешем скачанного архива.
 
 ### Почему нежелательна пересборка для prod
 

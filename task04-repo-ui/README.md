@@ -44,6 +44,6 @@ myapp-local
 
 ## Моё решение
 
-В разделе **Administration → Repositories → Create a Repository** я выбрал **Local**, формат **Generic** и указал ключ `myapp-local`. В списке появилась строка с этим ключом. В таком репозитории можно хранить архивы приложения в формате `tar.gz`.
+В **Administration → Repositories → Create a Repository** я выбрал тип **Local** и формат **Generic**. После сохранения появилась строка `myapp-local`, а вверху страницы видно подтверждение `myapp-local was created successfully`.
 
 ![В списке локальных репозиториев виден myapp-local](repos.png)

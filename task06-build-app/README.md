@@ -52,20 +52,37 @@ tar -tzf myapp-1.0.0.tar.gz
 
 ## Моё решение
 
-В [main.py](1.0.0/myapp/main.py) приложение выводит приветствие. Файл [VERSION](1.0.0/myapp/VERSION) содержит `1.0.0`.
+Исходные файлы версии 1.0.0 лежат в `1.0.0/myapp`. В `VERSION` записано `1.0.0`, а `main.py` выводит приветствие.
 
 ```python
 print('hello from myapp')
 ```
 
-[Скрипт сборки](build.sh) упаковывает содержимое каталога `1.0.0/myapp`. Для проверки готового [архива](myapp-1.0.0.tar.gz) достаточно второй команды.
+Скрипт `build.sh` сверяет переданную версию с `VERSION` и упаковывает содержимое каталога приложения.
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+
+version=${1:-1.0.0}
+case "$version" in
+  1.0.0|1.0.1) ;;
+  *) echo "Укажите 1.0.0 или 1.0.1" >&2; exit 2 ;;
+esac
+src="$version/myapp"
+[[ $(cat "$src/VERSION") == "$version" ]]
+COPYFILE_DISABLE=1 tar -czf "myapp-$version.tar.gz" -C "$src" .
+tar -tzf "myapp-$version.tar.gz"
+```
+
+### Проверка архива
 
 ```bash
 ./build.sh 1.0.0
-tar -tzf myapp-1.0.0.tar.gz
 ```
 
-Оба файла находятся в корне архива. [Вывод tar](list.txt)
+Вывод `tar -tzf myapp-1.0.0.tar.gz` подтверждает, что оба файла лежат в корне архива.
 
 ```text
 ./

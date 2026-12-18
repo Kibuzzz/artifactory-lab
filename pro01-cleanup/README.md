@@ -38,9 +38,25 @@ curl -s -u admin:ВАШ_ПАРОЛЬ \
 
 В `myapp-local/myapp` я опубликовал версии с 1.0.0 по 1.0.4. Перед проверкой отдельно убрал тестовый каталог `1.0.1-checked` из задания 14.
 
-[Общий скрипт versions.sh](../versions.sh) выбирает каталоги с номерами вида `X.Y.Z` и сортирует части номера как целые числа. Например, 1.0.10 идёт после 1.0.9. Из пяти версий нужно было удалить первые три. Для этого я передал `head -n` разность `total - keep` и отправил DELETE для каждой выбранной версии. Если версий не больше двух, скрипт завершает работу до удаления.
+### Список версий
 
-### [cleanup.sh](cleanup.sh)
+Скрипт `versions.sh` из корня репозитория выбирает каталоги вида `X.Y.Z` и сравнивает части номера как целые числа. Например, 1.0.10 идёт после 1.0.9.
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+curl -fsS -u "admin:${ART_PASSWORD:?}" http://localhost:8081/artifactory/api/storage/myapp-local/myapp/ |
+python3 -c '
+import json, re, sys
+versions = [c["uri"][1:] for c in json.load(sys.stdin)["children"] if c["folder"]]
+for v in sorted((v for v in versions if re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+",v)),
+                key=lambda v: tuple(map(int,v.split(".")))):
+    print(v)'
+```
+
+### Очистка
+
+Из пяти версий нужно было удалить первые три. В `cleanup.sh` я передал `head -n` разность `total - keep` и отправил DELETE для каждой выбранной версии. Если версий не больше двух, скрипт завершает работу до удаления.
 
 ```bash
 #!/usr/bin/env bash
@@ -66,7 +82,7 @@ curl -fsS -u "admin:$ART_PASSWORD" \
 ./cleanup.sh
 ```
 
-В [журнале](run.txt) после очистки остались только `1.0.3` и `1.0.4`. Повторный запуск сохранил обе версии.
+После очистки API вернул только `1.0.3` и `1.0.4`. При повторном запуске скрипт нашёл две версии и сохранил обе.
 
 ```text
 HTTP 201. Опубликовано: http://localhost:8081/artifactory/myapp-local/myapp/1.0.2/myapp-1.0.2.tar.gz

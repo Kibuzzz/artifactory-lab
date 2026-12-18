@@ -51,9 +51,7 @@ ls -la myapp-1.0.0.tar.gz
 tar -tzf myapp-1.0.0.tar.gz
 ```
 
-Размер [скачанного файла](myapp-1.0.0.tar.gz) совпал с размером из ответа на PUT. Внутри архива находятся `VERSION` и `main.py`.
-
-[Вывод ls и tar](result.txt)
+Размер файла `myapp-1.0.0.tar.gz` после скачивания составил 402 байта, как и при публикации. Внутри остались `VERSION` и `main.py`.
 
 ```text
 -rw-r--r--@ 1 pavel  staff  402 Dec 17 19:38 myapp-1.0.0.tar.gz

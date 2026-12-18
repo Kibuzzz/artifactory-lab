@@ -53,7 +53,21 @@ curl -u developer:ПАРОЛЬ_DEVELOPER -X DELETE \
 
 В разрешении `myapp-dev` я выбрал только репозиторий `myapp-local`. Пользователю `developer` дал права **Read** и **Deploy/Cache**. Право **Delete/Overwrite** оставил выключенным.
 
-Для проверки я загрузил [test.txt](test.txt) в `developer-test/` и попытался удалить его под тем же пользователем. После отказа удалил тестовый каталог под `admin`. [Коды ответов](status.txt)
+Для проверки я загрузил `test.txt` в `developer-test/` и попытался удалить его под тем же пользователем. Пароль пользователя `developer` ввёл в Bash без отображения на экране.
+
+```bash
+read -rs -p 'Пароль developer: ' DEV_PASSWORD
+echo
+url=http://localhost:8081/artifactory/myapp-local/developer-test/test.txt
+curl -sS -u "developer:$DEV_PASSWORD" -T test.txt \
+  -o /dev/null -w 'PUT %{http_code}\n' "$url"
+curl -sS -u "developer:$DEV_PASSWORD" -X DELETE \
+  -o /dev/null -w 'DELETE %{http_code}\n' "$url"
+curl -sS -u "admin:$ART_PASSWORD" -X DELETE \
+  -o /dev/null -w 'admin DELETE %{http_code}\n' \
+  http://localhost:8081/artifactory/myapp-local/developer-test/
+unset DEV_PASSWORD
+```
 
 ```text
 PUT 201
@@ -61,7 +75,7 @@ DELETE 403
 admin DELETE 204
 ```
 
-Публикация прошла с кодом 201. При удалении сервер вернул 403, то есть распознал пользователя, но запретил операцию. Администратор удалил каталог с кодом 204.
+Сервер принял загрузку (201), но запретил пользователю `developer` удалять файл (403). После проверки я удалил тестовый каталог под `admin` (204).
 
 ### Почему CI не должен удалять файлы
 
