@@ -38,3 +38,65 @@ chmod +x pipeline.sh
 
 > `set -euo pipefail` в начале — это и есть «упасть при первой ошибке».
 > Без него пайплайн продолжил бы работу после провального этапа.
+
+## Моё решение
+
+В начале [публикации](../pro02-publish/publish.sh) я сверяю аргумент с [версией исходников](../pro02-publish/myapp/VERSION). Без этой проверки скрипт сборки мог бы присвоить существующему приложению любой номер. После [развёртывания](../pro03-deploy/deploy.sh) я сравниваю `deploy/VERSION` с запрошенной версией.
+
+### [pipeline.sh](pipeline.sh)
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+version=${1:?Передайте версию}
+echo "1. Публикация"
+source_version=$(cat ../pro02-publish/myapp/VERSION)
+if [[ $source_version != "$version" ]]; then
+  echo "Нет исходников версии $version. В myapp/VERSION указана $source_version" >&2
+  exit 1
+fi
+../pro02-publish/publish.sh "$version"
+echo "2. Деплой"
+../pro03-deploy/deploy.sh
+echo "3. Проверка"
+actual=$(cat ../pro03-deploy/deploy/VERSION)
+if [[ $actual != "$version" ]]; then
+  echo "Ожидалась $version, получена $actual" >&2
+  exit 1
+fi
+echo "OK: в продуктиве версия $actual"
+```
+
+### Успешный запуск
+
+```bash
+./pipeline.sh 1.3.0
+```
+
+[Журнал](run.txt) подтверждает публикацию [архива 1.3.0](myapp-1.3.0.tar.gz), развёртывание и совпадение версий.
+
+```text
+1. Публикация
+HTTP 201. Опубликовано: http://localhost:8081/artifactory/myapp-local/myapp/1.3.0/myapp-1.3.0.tar.gz
+2. Деплой
+Последняя версия: 1.3.0
+Развёрнута версия: 1.3.0
+3. Проверка
+OK: в продуктиве версия 1.3.0
+```
+
+### Несуществующая версия
+
+```bash
+./pipeline.sh 9.9.9
+```
+
+[Второй запуск](rejected.txt) остановился до загрузки архива с кодом выхода 1. Отдельный запрос к Storage API вернул 404 для каталога 9.9.9.
+
+```text
+1. Публикация
+Нет исходников версии 9.9.9. В myapp/VERSION указана 1.3.0
+Код выхода: 1
+GET 9.9.9 HTTP 404
+```

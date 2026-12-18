@@ -1,14 +1,12 @@
 # Лабораторная работа: JFrog Artifactory
 
-**ДЗ 1 · Базовый уровень** · [Все решения](#карта-заданий) · [Начать с task01](task01-run/README.md)
+[ДЗ 1. Базовый уровень](#дз-1-базовый-уровень) · [ДЗ 2. Задания Pro](#дз-2-задания-pro)
 
-В каждом `README.md` из папок `task01`–`task15` сначала приведена инструкция преподавателя. За ней идёт раздел «Моё решение» с результатами проверки. Команды запускаются из папки соответствующего задания. В task03 задаётся переменная `ART_PASSWORD` для последующих запросов.
+В каждой папке сначала приведена инструкция преподавателя. Под ней расположен раздел «Моё решение» с кодом и результатами проверки. Команды запускаются из папки соответствующего задания. В task03 задаётся переменная `ART_PASSWORD` для последующих запросов.
 
 [Исходный репозиторий](https://github.com/vladoky/artifactory-lab-students/tree/2d0aabcf80079340dd1a598292f8c48ec0d40d64) · [Материалы занятия](slides.html)
 
-## Карта заданий
-
-**Базовый уровень**
+## ДЗ 1. Базовый уровень
 
 | Папка | Тема |
 |---|---|
@@ -28,8 +26,23 @@
 | [`task14-checksum`](task14-checksum/README.md) | Загрузка с проверкой суммы |
 | [`task15-aql`](task15-aql/README.md) | Поиск по хранилищу (AQL) |
 
+## ДЗ 2. Задания Pro
+
+| Папка | Тема |
+|---|---|
+| [`pro01-cleanup`](pro01-cleanup/README.md) | Retention: чистка старых версий |
+| [`pro02-publish`](pro02-publish/README.md) | Полноценный скрипт публикации |
+| [`pro03-deploy`](pro03-deploy/README.md) | Скрипт деплоя последней версии |
+| [`pro04-permissions`](pro04-permissions/README.md) | Права доступа |
+| [`pro05-secrets`](pro05-secrets/README.md) | Пароли вне кода (env, .netrc) |
+| [`pro06-remote`](pro06-remote/README.md) | Remote-репозиторий и кэш |
+| [`pro07-virtual`](pro07-virtual/README.md) | Virtual-репозиторий |
+| [`pro08-promotion`](pro08-promotion/README.md) | Promotion: из dev в прод |
+| [`pro09-pipeline`](pro09-pipeline/README.md) | Мини-CI/CD: publish + deploy |
+| [`pro10-ci`](pro10-ci/README.md) | GitHub Actions |
+
 <details>
-<summary>Инструкции преподавателя, задания Pro и шкала оценивания</summary>
+<summary>Инструкции преподавателя и шкала оценивания</summary>
 
 **Что делаем:** поднимаем свой менеджер артефактов и учимся работать
 с ним из командной строки: публиковать, скачивать, проверять,
@@ -55,21 +68,6 @@ cd artifactory-lab-students
 ```
 
 Дальше — в `task01-run/README.md`.
-
-**Про-уровень**
-
-| Папка | Тема |
-|---|---|
-| `pro01-cleanup` | Retention: чистка старых версий |
-| `pro02-publish` | Полноценный скрипт публикации |
-| `pro03-deploy` | Скрипт деплоя последней версии |
-| `pro04-permissions` | Права доступа |
-| `pro05-secrets` | Пароли вне кода (env, .netrc) |
-| `pro06-remote` | Remote-репозиторий и кэш |
-| `pro07-virtual` | Virtual-репозиторий |
-| `pro08-promotion` | Promotion: из dev в прод |
-| `pro09-pipeline` | Мини-CI/CD: publish + deploy |
-| `pro10-ci` | GitHub Actions |
 
 ## Оценка
 
